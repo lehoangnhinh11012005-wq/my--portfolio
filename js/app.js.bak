@@ -1,0 +1,102 @@
+const movies = [
+  { title:"Titanic", year:1997, genres:["Drama"], poster:"images/poster1.jpg", description:"Một câu chuyện tình bi tráng." },
+  { title:"Avengers: Endgame", year:2019, genres:["Action"], poster:"images/poster2.jpg", description:"Trận chiến cuối cùng." },
+  { title:"Inception", year:2010, genres:["Sci-Fi"], poster:"images/poster3.jpg", description:"Giấc mơ trong giấc mơ." },
+  { title:"Interstellar", year:2014, genres:["Sci-Fi","Drama"], poster:"images/poster4.jpg", description:"Du hành không gian." },
+  { title:"The Dark Knight", year:2008, genres:["Action"], poster:"images/poster5.jpg", description:"Batman vs Joker." },
+  { title:"Forrest Gump", year:1994, genres:["Drama"], poster:"images/poster6.jpg", description:"Cuộc đời phi thường." },
+  { title:"Parasite", year:2019, genres:["Drama"], poster:"images/poster7.jpg", description:"Khoảng cách giàu nghèo." },
+  { title:"Joker", year:2019, genres:["Drama"], poster:"images/poster8.jpg", description:"Sự ra đời của Joker." },
+  { title:"Your Name", year:2016, genres:["Animation"], poster:"images/poster9.jpg", description:"Hoán đổi thân xác." },
+  { title:"Spirited Away", year:2001, genres:["Animation"], poster:"images/poster10.jpg", description:"Thế giới linh hồn." }
+];
+
+const movieList = document.getElementById("movieList");
+const genreBox = document.getElementById("genreFilters");
+const searchInput = document.getElementById("searchInput");
+
+/* RENDER */
+function renderMovies(list) {
+  movieList.innerHTML = "";
+  list.forEach(m => {
+    const div = document.createElement("div");
+    div.className = "movie-card";
+    div.innerHTML = `
+      <img src="${m.poster}">
+      <h4>${m.title} (${m.year})</h4>
+    `;
+    div.onclick = () => openModal(m);
+    movieList.appendChild(div);
+  });
+}
+
+/* GENRE FILTER */
+[...new Set(movies.flatMap(m => m.genres))].forEach(g => {
+  genreBox.innerHTML += `
+    <label>
+      <input type="checkbox" value="${g}"> ${g}
+    </label>
+  `;
+});
+
+function filterMovies() {
+  const key = searchInput.value.toLowerCase();
+  const checked = [...genreBox.querySelectorAll("input:checked")].map(i => i.value);
+
+  renderMovies(
+    movies.filter(m =>
+      m.title.toLowerCase().includes(key) &&
+      (checked.length === 0 || checked.some(g => m.genres.includes(g)))
+    )
+  );
+}
+
+searchInput.addEventListener("input", filterMovies);
+genreBox.addEventListener("change", filterMovies);
+
+/* MODAL */
+const modal = document.getElementById("modal");
+const modalBody = document.getElementById("modalBody");
+
+function openModal(m) {
+  modal.classList.remove("hidden");
+  modalBody.innerHTML = `
+    <h2>${m.title}</h2>
+    <img src="${m.poster}" style="width:100%;border-radius:8px">
+    <p>${m.description}</p>
+  `;
+}
+
+document.getElementById("closeModal").onclick = () =>
+  modal.classList.add("hidden");
+
+/* DARK MODE */
+document.getElementById("themeToggle")
+  .addEventListener("change", () =>
+    document.body.classList.toggle("dark")
+  );
+
+renderMovies(movies);
+function debounce(fn, delay = 400) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+searchInput.addEventListener("input", debounce(filterMovies));
+const toggle = document.getElementById("themeToggle");
+
+if (localStorage.getItem("theme") === "dark") {
+  document.body.classList.add("dark");
+  toggle.checked = true;
+}
+
+toggle.addEventListener("change", () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem(
+    "theme",
+    document.body.classList.contains("dark") ? "dark" : "light"
+  );
+});
